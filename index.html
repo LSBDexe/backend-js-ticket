@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบคำนวณค่าเข้าชมสถานที่ท่องเที่ยวและตรวจสอบสิทธิ์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full border border-slate-200">
+    <!-- หัวข้อหน้าเว็บด้วยแท็ก h2 ตามใบงาน -->
+    <h2 class="text-xl font-bold text-slate-800 text-center mb-6">
+      ระบบคำนวณค่าเข้าชมสถานที่ท่องเที่ยวและตรวจสอบสิทธิ์
+    </h2>
+
+    <!-- ช่องรับข้อมูลอายุผู้เข้าชม -->
+    <div class="mb-4">
+      <label for="visitorAge" class="block text-sm font-medium text-slate-700 mb-1">
+        อายุผู้เข้าชม (ปี)
+      </label>
+      <input 
+        type="number" 
+        id="visitorAge" 
+        placeholder="เช่น 15 หรือ 20"
+        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+    </div>
+
+    <!-- ช่องรับข้อมูลจำนวนบัตรที่ต้องการจอง -->
+    <div class="mb-6">
+      <label for="ticketQty" class="block text-sm font-medium text-slate-700 mb-1">
+        จำนวนบัตรที่ต้องการจอง (ใบ)
+      </label>
+      <input 
+        type="number" 
+        id="ticketQty" 
+        placeholder="ระบุจำนวนตั้งแต่ 1 ใบขึ้นไป"
+        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+    </div>
+
+    <!-- ปุ่มคำนวณค่าบริการ -->
+    <button 
+      id="btnCalculate"
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition duration-200 cursor-pointer"
+    >
+      คำนวณค่าบริการ
+    </button>
+
+    <!-- พื้นที่แสดงผลลัพธ์ตามใบงาน -->
+    <div class="mt-6 text-center space-y-2">
+      <p id="summaryResult" class="text-lg font-bold text-emerald-600"></p>
+      <p id="alertMessage" class="text-sm font-medium text-rose-600"></p>
+    </div>
+  </div>
+
+  <script>
+    // 1. สร้างฟังก์ชัน calculatePrice(qty, pricePerTicket) คืนค่ายอดเงินรวม
+    function calculatePrice(qty, pricePerTicket) {
+      return qty * pricePerTicket;
+    }
+
+    // 2. ใช้ document.getElementById() เข้าถึงองค์ประกอบต่างๆ
+    const visitorAgeInput = document.getElementById("visitorAge");
+    const ticketQtyInput = document.getElementById("ticketQty");
+    const btnCalculate = document.getElementById("btnCalculate");
+    const summaryResult = document.getElementById("summaryResult");
+    const alertMessage = document.getElementById("alertMessage");
+
+    // 3. ผูกเหตุการณ์การคลิกปุ่มด้วย addEventListener
+    btnCalculate.addEventListener("click", function() {
+      // ดึงค่าอายุและจำนวนบัตรจาก .value
+      const age = Number(visitorAgeInput.value);
+      const qty = Number(ticketQtyInput.value);
+
+      // ล้างข้อความแสดงผลรอบก่อนหน้า
+      summaryResult.innerText = "";
+      alertMessage.innerText = "";
+
+      // หากจำนวนบัตรน้อยกว่าหรือเท่ากับ 0 ให้แสดงหน้าต่างแจ้งเตือน alert
+      if (qty <= 0) {
+        alert("กรุณาระบุจำนวนบัตรอย่างน้อย 1 ใบ");
+        alertMessage.innerText = "กรุณาระบุจำนวนบัตรให้ถูกต้อง";
+        return;
+      }
+
+      // เงื่อนไข if-else กำหนดราคาบัตรตามอายุ
+      let pricePerTicket = 0;
+      if (age < 18) {
+        pricePerTicket = 50;
+      } else {
+        pricePerTicket = 100;
+      }
+
+      // เรียกใช้ฟังก์ชัน calculatePrice() เพื่อหายอดเงินรวม
+      const totalAmount = calculatePrice(qty, pricePerTicket);
+
+      // นำผลลัพธ์ไปแสดงใน summaryResult ผ่าน .innerText
+      summaryResult.innerText = "ยอดชำระทั้งหมด: " + totalAmount + " บาท";
+    });
+  </script>
+
+</body>
+</html>
+
+
